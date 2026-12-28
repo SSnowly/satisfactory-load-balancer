@@ -1,0 +1,11 @@
+[package]
+name = "page"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+description = "Builds the web page that balancer --port shows"
+
+[dependencies]
+# Has to be the same version as wasm-bindgen in the app.
+wasm-bindgen-cli-support = "0.2"
+flate2 = "1"

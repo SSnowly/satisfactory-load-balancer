@@ -1,0 +1,38 @@
+[package]
+name = "load-balancer"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+description = "Satisfactory load balancer designer"
+
+[dependencies]
+balancer-core = { path = "../core" }
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", default-features = false }
+wgpu = { version = "31", default-features = false, features = ["std", "wgsl"] }
+web-time = "1.1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+gif = "0.14"
+color_quant = "1.1"
+bytemuck = { version = "1", features = ["derive"] }
+glam = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smallvec = "1"
+futures = "0.3"
+unicode-segmentation = "1"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+wgpu = { version = "31", default-features = false, features = ["dx12", "vulkan"] }
+pollster = "0.4"
+velopack = "=1.2.161"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+wgpu = { version = "31", default-features = false, features = ["webgpu", "webgl"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["AbortController", "AbortSignal", "Blob", "console", "Document", "File", "FileList", "Headers", "HtmlAnchorElement", "HtmlCanvasElement", "HtmlElement", "HtmlInputElement", "Node", "Element", "Event", "EventTarget", "ReadableStream", "ReadableStreamDefaultReader", "RequestInit", "Response", "Storage", "Url", "Window"] }
+
+[build-dependencies]
+embed-resource = "3"

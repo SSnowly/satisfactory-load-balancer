@@ -1,0 +1,90 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BALANCER_QUIET: 1
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p balancer-core -p balancer -p load-balancer
+
+  app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked --release -p load-balancer
+      - name: Installer
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          mkdir app
+          cp target/release/load-balancer.exe LICENSE CREDITS.md app/
+          vpk pack --packId LoadBalancerApp --packTitle "Load Balancer" --packAuthors SSnowly --packVersion "${GITHUB_REF_NAME#v}" --packDir app --mainExe load-balancer.exe --icon assets/icon.ico --shortcuts StartMenuRoot --outputDir dist
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: app
+          path: dist/
+
+  cli:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add wasm32-unknown-unknown x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            . -> target/web
+      - run: cargo run --locked --release -p page
+      - run: cargo build --locked --release -p balancer
+      - run: cargo build --locked --release -p balancer --target x86_64-unknown-linux-musl
+      - name: Archives
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          mkdir dist
+          7z a "dist/balancer-cli-$GITHUB_REF_NAME-windows.zip" ./target/release/balancer.exe ./LICENSE ./CREDITS.md
+          cp LICENSE CREDITS.md target/x86_64-unknown-linux-musl/release/
+          tar --mode=755 -czf "dist/balancer-cli-$GITHUB_REF_NAME-linux-x86_64.tar.gz" -C target/x86_64-unknown-linux-musl/release balancer LICENSE CREDITS.md
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: cli
+          path: dist/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [test, app, cli]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes

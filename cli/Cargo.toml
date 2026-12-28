@@ -1,0 +1,11 @@
+[package]
+name = "balancer"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+description = "Satisfactory load balancer designer for the command line and servers"
+
+[dependencies]
+balancer-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
