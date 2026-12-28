@@ -33,7 +33,7 @@ mod native {
     pub async fn current() -> Option<(Request, Arc<Graph>, Run)> { None }
     pub fn leave(s: &Search) { s.stop(); }
     pub async fn begin(w: Want, cx: &AsyncApp) -> Result<(Arc<Graph>, Run), String> {
-        let (inp, log) = (w.request.input(), w.log); let g = match w.graph { Some(g) => g, None => cx.background_executor().spawn(async move { let t = web_time::Instant::now(); let g = solve(&inp).map(Arc::new); log.line(match &g { Ok(g) => log::network(g, t.elapsed().as_secs_f64() * 1e3), Err(e) => e.clone() }); g }).await? };
+        w.request.check()?; let (inp, log) = (w.request.input(), w.log); let g = match w.graph { Some(g) => g, None => cx.background_executor().spawn(async move { let t = web_time::Instant::now(); let g = solve(&inp).map(Arc::new); log.line(match &g { Ok(g) => log::network(g, t.elapsed().as_secs_f64() * 1e3), Err(e) => e.clone() }); g }).await? };
         let search = Arc::new(Search::new(w.from)); let (s, h, o) = (search.clone(), g.clone(), w.request.options()); let lim = Limits::sensible(w.tries, g.edges.len(), w.seed); Ok((g, Run { search, thread: std::thread::spawn(move || { s.run(&h, &o, &lim); }) }))
     }
 

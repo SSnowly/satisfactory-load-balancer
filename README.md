@@ -4,7 +4,7 @@ Pick how many belts go in and how many come out. You get a balancer you can buil
 
 ![A 4 to 6 balancer](docs/window.png)
 
-- Any number of belts in and out, with every output equal
+- Any number of belts in and out, up to 324, with every output equal
 - Nothing blocks: all inputs can run full at once
 - Searches for the smallest layout, using all CPU threads
 - Uses the game's own models, with items moving on the belts

@@ -38,6 +38,7 @@ impl Spec {
     }
 }
 const REACH: i32 = 54;
+pub const MOST: usize = 324;
 impl Spec { fn show(&self) -> String { self.parts.iter().map(|p| match p { Part::Round { ways, keep, d } => format!("{ways}/{keep}@{d}"), Part::Fan(w) => format!("F{w}"), Part::Gather(w) => format!("G{w}"), Part::Trade(t) => format!("T{:?}", t.iter().map(climb).collect::<Vec<_>>()) }).collect::<Vec<_>>().join(" ") } }
 fn long(v: &[P]) -> i32 { v.windows(2).map(|w| (w[0][0] - w[1][0]).abs() + (w[0][1] - w[1][1]).abs()).sum() }
 fn way(a: P, b: P) -> u8 { if b[0] > a[0] { 0 } else if b[0] < a[0] { 2 } else if b[1] > a[1] { 1 } else { 3 } }
@@ -232,7 +233,7 @@ fn specs(inp: &Input, high: usize) -> Vec<Spec> {
     out.sort_by_key(|x| x.0); let least = out.first().map_or(0, |x| x.0); out.into_iter().take_while(|x| x.0 <= least * 5 / 2).take(40).map(|x| x.1).collect()
 }
 pub fn build(inp: &Input, o: &Options, most: usize) -> Option<Arc<Design>> {
-    if !o.ramps || inp.ins == 0 || inp.outs < 1 || inp.ins.max(inp.outs) < 2 || inp.ins.max(inp.outs) > 400 { return None; } let high = o.max_layers.min(o.designer.map_or(23, |i| DESIGNERS[i].max_l)) as usize; let limit = o.designer.map_or(f64::INFINITY, |i| DESIGNERS[i].m);
+    if !o.ramps || inp.ins == 0 || inp.outs < 1 || inp.ins.max(inp.outs) < 2 || inp.ins.max(inp.outs) > MOST { return None; } let high = o.max_layers.min(o.designer.map_or(23, |i| DESIGNERS[i].max_l)) as usize; let limit = o.designer.map_or(f64::INFINITY, |i| DESIGNERS[i].m);
     let mut folds: Vec<Fold> = vec![]; let mut best = f64::INFINITY; let list = specs(inp, high);
     for sp in list { let sp = Arc::new(sp); for h in [0, 1, 3] { let mut f = Folder { spec: sp.clone(), limit, best, left: 4000, out: vec![] }; let a = ([0, 0], h); let area = f.area(0, a); f.next(&mut vec![a], &mut vec![], &mut vec![area]); best = f.best; if std::env::var_os("BALANCER_WHY").is_some() { eprintln!("spec {}x{} [{}] loops {} h{h}: {} folds, {} left", sp.rows[0].0, sp.high, sp.show(), sp.loops, f.out.len(), f.left); } folds.append(&mut f.out); } }
    

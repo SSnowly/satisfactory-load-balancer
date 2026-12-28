@@ -1,3 +1,4 @@
+use crate::tower::MOST;
 use crate::layout::{DESIGNERS, Design, Item, Options};
 use crate::solver::Input;
 use crate::{Graph, TIERS, check, fmt};
@@ -18,7 +19,7 @@ impl Request {
     pub fn auto_name(&self) -> String { format!("Balancer {} to {}, Mk.{}", self.in_n, self.out_n, self.tier) }
     pub fn description(&self) -> String { let (each, all) = self.most(); format!("{} in, {} out, any amounts\nUp to {} per min per output, {} per min in total", self.in_n, self.out_n, fmt(each), fmt(all)) }
     pub fn check(&self) -> Result<(), String> {
-        if self.in_n == 0 { return Err("It needs at least 1 input.".into()); } if self.out_n == 0 { return Err("It needs at least 1 output.".into()); } if self.tier == 0 || self.tier > TIERS.len() { return Err("The fastest belt must be Mk.1 to Mk.6.".into()); }
+        if self.in_n == 0 { return Err("It needs at least 1 input.".into()); } if self.out_n == 0 { return Err("It needs at least 1 output.".into()); } if self.in_n.max(self.out_n) > MOST { return Err(format!("The largest size this can make is {MOST} belts in or out.")); } if self.tier == 0 || self.tier > TIERS.len() { return Err("The fastest belt must be Mk.1 to Mk.6.".into()); }
         if self.designer.is_some_and(|d| d >= DESIGNERS.len()) || !(1..=23).contains(&self.max_layers) { return Err("The size limits are out of range.".into()); } Ok(())
     }
 }
