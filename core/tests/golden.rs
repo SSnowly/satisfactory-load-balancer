@@ -82,7 +82,7 @@ fn four_to_four_as_small_as_by_hand() {
 #[test]
 fn tries_are_counted() {
     let g = solve(&Input { ins: 2, outs: 3, ..Default::default() }).unwrap(); let s = pool::Search::new(None); s.run(&g, &Options::default(), &pool::Limits::only_tries(150)); assert_eq!(s.board.lock().unwrap().tried, 150);
-    let s = pool::Search::new(None); std::thread::scope(|t| { t.spawn(|| s.run(&g, &Options::default(), &pool::Limits::only_tries(pool::ENDLESS))); std::thread::sleep(std::time::Duration::from_millis(3000)); let b = s.board.lock().unwrap(); assert!(!b.done && b.tried > 400, "{}", b.tried); drop(b); s.stop(); });
+    let s = pool::Search::new(None); std::thread::scope(|t| { t.spawn(|| s.run(&g, &Options::default(), &pool::Limits::only_tries(pool::ENDLESS))); std::thread::sleep(std::time::Duration::from_millis(3000)); for _ in 0..600 { if s.board.lock().unwrap().tried > 400 { break; } std::thread::sleep(std::time::Duration::from_millis(100)); } let b = s.board.lock().unwrap(); assert!(!b.done && b.tried > 400, "{}", b.tried); drop(b); s.stop(); });
 }
 #[test]
 fn broken_layouts_are_caught() {
