@@ -35,9 +35,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           dotnet tool install -g vpk --version 1.2.161
-          mkdir app
-          cp target/release/load-balancer.exe LICENSE CREDITS.md app/
-          vpk pack --packId LoadBalancerApp --packTitle "Load Balancer" --packAuthors SSnowly --packVersion "${GITHUB_REF_NAME#v}" --packDir app --mainExe load-balancer.exe --icon assets/icon.ico --shortcuts StartMenuRoot --outputDir dist
+          mkdir pack
+          cp target/release/load-balancer.exe LICENSE CREDITS.md pack/
+          vpk pack --packId LoadBalancerApp --packTitle "Load Balancer" --packAuthors SSnowly --packVersion "${GITHUB_REF_NAME#v}" --packDir pack --mainExe load-balancer.exe --icon assets/icon.ico --shortcuts StartMenuRoot --outputDir dist
       - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/')
         with:
